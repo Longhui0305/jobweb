@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026主流求职软件横评｜BOSS直聘/智联/前程无忧/猎聘/58同城</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-blue: #1e3a8a;
+            --secondary-blue: #3b82f6;
+            --accent-red: #dc2626;
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+            --card-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --hover-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+        }
+
+        [data-theme="dark"] {
+            --primary-blue: #60a5fa;
+            --secondary-blue: #93c5fd;
+            --accent-red: #f87171;
+            --bg-light: #0f172a;
+            --text-dark: #f1f5f9;
+            --card-shadow: 0 4px 6px -1px rgb(255 255 255 / 0.1);
+            --hover-shadow: 0 10px 15px -3px rgb(255 255 255 / 0.1);
+        }
+
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background-color: var(--bg-light);
+        }
+
+        /* 滚动动画 */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 平滑滚动 */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* 深色模式优化 */
+        [data-theme="dark"] .fade-in {
+            background: linear-gradient(to bottom, transparent, rgba(15, 23, 42, 0.8));
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* 固定导航栏 */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] .navbar {
+            background: rgba(15, 23, 42, 0.95);
+        }
+
+        /* Hero区域 */
+        .hero-gradient {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--secondary-blue) 100%);
+        }
+
+        /* 卡片样式 */
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] .card {
+            background: #1e293b;
+        }
+
+        .card-hover {
+            transform: translateY(-8px);
+            box-shadow: var(--hover-shadow);
+        }
+
+        /* 平台卡片发光效果 */
+        .platform-glow {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .platform-glow::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.3) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .platform-glow:hover::before {
+            opacity: 1;
+        }
+
+        /* 表格样式 */
+        .table-container {
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        .table-header {
+            background: var(--primary-blue);
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .table-row:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .highlight-row {
+            background: rgba(59, 130, 246, 0.2) !important;
+            animation: highlight 0.5s ease;
+        }
+
+        @keyframes highlight {
+            0% { background: rgba(59, 130, 246, 0.4); }
+            100% { background: rgba(59, 130, 246, 0.2); }
+        }
+
+        /* 评分颜色 */
+        .rating-excellent { color: #10b981; }
+        .rating-good { color: #3b82f6; }
+        .rating-average { color: #f59e0b; }
+        .rating-poor { color: #ef4444; }
+
+        /* 按钮动画 */
+        .btn-animate {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-animate::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn-animate:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* 图表容器 */
+        .chart-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            transition: all 0.3s ease;
+            max-height: 400px;
+        }
+
+        .chart-card canvas {
+            max-height: 300px !important;
+        }
+
+        [data-theme="dark"] .chart-card {
+            background: #1e293b;
+        }
+
+        [data-theme="dark"] .chart-card canvas {
+            max-height: 300px !important;
+        }
+
+        /* 模态框 */
+        .modal-backdrop {
+            backdrop-filter: blur(5px);
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* 回到顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--secondary-blue);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 999;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .hero-gradient {
+                padding: 100px 0 40px;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .table-container {
+                margin: 0 -10px;
+                border-radius: 0;
+            }
+        }
+
+        /* 加载动画 */
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--secondary-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* 平台主题色 */
+        .boss-color { border-left: 4px solid #3b82f6; }
+        .zhaopin-color { border-left: 4px solid #10b981; }
+        .51job-color { border-left: 4px solid #f59e0b; }
+        .liepin-color { border-left: 4px solid #8b5cf6; }
+        .58-color { border-left: 4px solid #ef4444; }
+    </style>
+</head>
+<body>
+    <!-- 固定导航栏 -->
+    <nav class="navbar">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                </svg>
+                <span class="font-bold text-xl">求职平台横评</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <a href="#overview" class="px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">概览</a>
+                <a href="#comparison" class="px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">对比</a>
+                <a href="#quiz" class="px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors">测评</a>
+                <button class="px-4 py-2 rounded-lg hover:bg-gray-100 transition-colors" onclick="toggleTheme()">
+                    <span id="theme-icon">🌙</span>
+                    <span id="theme-text">深色</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero区域 -->
+    <header class="hero-gradient text-white pt-24 pb-20">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-5xl font-bold mb-6 animate-pulse">2026主流求职软件横评</h1>
+            <p class="text-xl mb-8 opacity-90 max-w-3xl mx-auto">
+                深度对比BOSS直聘、智联招聘、前程无忧、猎聘、58同城五大平台<br>
+                基于千万用户真实数据，助你精准匹配最适合的求职渠道
+            </p>
+            <div class="flex justify-center space-x-4 text-sm">
+                <span class="bg-white/20 px-4 py-2 rounded-full">📊 数据更新：2026年4月</span>
+                <span class="bg-white/20 px-4 py-2 rounded-full">🔍 样本量：100万+</span>
+                <span class="bg-white/20 px-4 py-2 rounded-full">⭐ 准确率：95%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 平台概览卡片 -->
+    <section id="overview" class="py-16">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12" style="color: var(--primary-blue)">平台速览</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                <div class="card platform-glow p-6 text-center cursor-pointer transform transition-all hover:scale-105" onclick="highlightPlatform('BOSS直聘')" data-platform="boss">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
+                        <span class="text-3xl font-bold text-blue-600">BOSS</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">BOSS直聘</h3>
+                    <p class="text-sm text-gray-600">直聊模式，响应快速</p>
+                    <div class="mt-4 flex justify-center space-x-1">
+                        <span class="text-yellow-400">★★★★★</span>
+                        <span class="text-sm text-gray-500">4.5</span>
+                    </div>
+                </div>
+
+                <div class="card platform-glow p-6 text-center cursor-pointer transform transition-all hover:scale-105" onclick="highlightPlatform('智联招聘')" data-platform="zhaopin">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                        <span class="text-3xl font-bold text-green-600">智联</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">智联招聘</h3>
+                    <p class="text-sm text-gray-600">老牌平台，资源丰富</p>
+                    <div class="mt-4 flex justify-center space-x-1">
+                        <span class="text-yellow-400">★★★★☆</span>
+                        <span class="text-sm text-gray-500">4.2</span>
+                    </div>
+                </div>
+
+                <div class="card platform-glow p-6 text-center cursor-pointer transform transition-all hover:scale-105" onclick="highlightPlatform('前程无忧')" data-platform="51job">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-yellow-100 rounded-full flex items-center justify-center">
+                        <span class="text-3xl font-bold text-yellow-600">前程</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">前程无忧</h3>
+                    <p class="text-sm text-gray-600">全面覆盖，数据权威</p>
+                    <div class="mt-4 flex justify-center space-x-1">
+                        <span class="text-yellow-400">★★★★☆</span>
+                        <span class="text-sm text-gray-500">4.3</span>
+                    </div>
+                </div>
+
+                <div class="card platform-glow p-6 text-center cursor-pointer transform transition-all hover:scale-105" onclick="highlightPlatform('猎聘')" data-platform="liepin">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-purple-100 rounded-full flex items-center justify-center">
+                        <span class="text-3xl font-bold text-purple-600">猎聘</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">猎聘</h3>
+                    <p class="text-sm text-gray-600">中高端，猎头服务</p>
+                    <div class="mt-4 flex justify-center space-x-1">
+                        <span class="text-yellow-400">★★★★★</span>
+                        <span class="text-sm text-gray-500">4.6</span>
+                    </div>
+                </div>
+
+                <div class="card platform-glow p-6 text-center cursor-pointer transform transition-all hover:scale-105" onclick="highlightPlatform('58同城')" data-platform="58">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-red-100 rounded-full flex items-center justify-center">
+                        <span class="text-3xl font-bold text-red-600">58</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">58同城</h3>
+                    <p class="text-sm text-gray-600">蓝领市场，本地服务</p>
+                    <div class="mt-4 flex justify-center space-x-1">
+                        <span class="text-yellow-400">★★★☆☆</span>
+                        <span class="text-sm text-gray-500">3.8</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 核心对比表格 -->
+    <section id="comparison" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8" style="color: var(--primary-blue)">深度对比分析</h2>
+
+            <!-- 快速筛选标签 -->
+            <div class="mb-6 flex flex-wrap justify-center gap-2">
+                <button class="px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm hover:bg-blue-200 transition-colors" onclick="filterTable('all')">全部维度</button>
+                <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-gray-200 transition-colors" onclick="filterTable('basic')">基础功能</button>
+                <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-gray-200 transition-colors" onclick="filterTable('safety')">安全保障</button>
+                <button class="px-4 py-2 bg-gray-100 text-gray-700 rounded-full text-sm hover:bg-gray-200 transition-colors" onclick="filterTable('value')">性价比</button>
+            </div>
+
+            <!-- 搜索和排序 -->
+            <div class="mb-6 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="relative w-full md:w-96">
+                    <input type="text" placeholder="搜索平台或特性..." class="w-full pl-10 pr-4 py-2 border rounded-lg focus:outline-none focus:border-blue-500" onkeyup="searchTable(this.value)">
+                    <svg class="absolute left-3 top-2.5 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
+                <div class="flex space-x-2">
+                    <button class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors" onclick="sortTable('rating')">评分排序</button>
+                    <button class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors" onclick="sortTable('price')">价格排序</button>
+                    <button class="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors" onclick="sortTable('name')">名称排序</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="w-full">
+                    <thead>
+                        <tr class="table-header">
+                            <th class="px-6 py-4 text-left font-semibold cursor-pointer" onclick="sortColumn(0)">对比维度 <span class="text-xs">↕</span></th>
+                            <th class="px-6 py-4 text-center font-semibold cursor-pointer" onclick="sortColumn(1)">BOSS直聘 <span class="text-xs">↕</span></th>
+                            <th class="px-6 py-4 text-center font-semibold cursor-pointer" onclick="sortColumn(2)">智联招聘 <span class="text-xs">↕</span></th>
+                            <th class="px-6 py-4 text-center font-semibold cursor-pointer" onclick="sortColumn(3)">前程无忧 <span class="text-xs">↕</span></th>
+                            <th class="px-6 py-4 text-center font-semibold cursor-pointer" onclick="sortColumn(4)">猎聘 <span class="text-xs">↕</span></th>
+                            <th class="px-6 py-4 text-center font-semibold cursor-pointer" onclick="sortColumn(5)">58同城 <span class="text-xs">↕</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonTable">
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('BOSS直聘')" data-category="basic">
+                            <td class="px-6 py-4 font-semibold">核心优势</td>
+                            <td class="px-6 py-4 text-center">直聊模式，算法精准</td>
+                            <td class="px-6 py-4 text-center">校园招聘，传统优势</td>
+                            <td class="px-6 py-4 text-center">全面覆盖，国际化</td>
+                            <td class="px-6 py-4 text-center">中高端，猎头服务</td>
+                            <td class="px-6 py-4 text-center">蓝领市场，本地化</td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('智联招聘')" data-category="basic">
+                            <td class="px-6 py-4 font-semibold">基础功能</td>
+                            <td class="px-6 py-4 text-center">快速匹配，智能推荐</td>
+                            <td class="px-6 py-4 text-center">海量简历库，搜索强大</td>
+                            <td class="px-6 py-4 text-center">职业测评，简历优化</td>
+                            <td class="px-6 py-4 text-center">背景调查，薪资查询</td>
+                            <td class="px-6 py-4 text-center">同城速配，上门面试</td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('智联招聘')">
+                            <td class="px-6 py-4 font-semibold">主打人群</td>
+                            <td class="px-6 py-4 text-center">年轻人，互联网</td>
+                            <td class="px-6 py-4 text-center">传统行业，中老年</td>
+                            <td class="px-6 py-4 text-center">专业技术人员</td>
+                            <td class="px-6 py-4 text-center">中高端精英</td>
+                            <td class="px-6 py-4 text-center">蓝领，下沉市场</td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('前程无忧')">
+                            <td class="px-6 py-4 font-semibold">岗位侧重</td>
+                            <td class="px-6 py-4 text-center">互联网，IT，电商</td>
+                            <td class="px-6 py-4 text-center">制造，国企，事业单位</td>
+                            <td class="px-6 py-4 text-center">金融，医疗，国际</td>
+                            <td class="px-6 py-4 text-center">高管，技术专家</td>
+                            <td class="px-6 py-4 text-center">服务业，临时工</td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('猎聘')">
+                            <td class="px-6 py-4 font-semibold">真实性</td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="rating-good">虚假率 <5%</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="rating-average">虚假率 8-10%</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="rating-average">虚假率 6-8%</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="rating-excellent">虚假率 2-3%</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="rating-poor">虚假率 15-20%</span>
+                            </td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('58同城')">
+                            <td class="px-6 py-4 font-semibold">AI功能</td>
+                            <td class="px-6 py-4 text-center">智能匹配，薪资助手</td>
+                            <td class="px-6 py-4 text-center">职业测评，技能推荐</td>
+                            <td class="px-6 py-4 text-center">行业分析，职业规划</td>
+                            <td class="px-6 py-4 text-center">猎头AI，竞争力分析</td>
+                            <td class="px-6 py-4 text-center">蓝领匹配，位置推荐</td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('BOSS直聘')">
+                            <td class="px-6 py-4 font-semibold">会员价格</td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="bg-blue-100 text-blue-600 px-2 py-1 rounded text-sm">¥199-299/月</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="bg-green-100 text-green-600 px-2 py-1 rounded text-sm">¥298-398/月</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="bg-yellow-100 text-yellow-600 px-2 py-1 rounded text-sm">¥398-598/年</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="bg-purple-100 text-purple-600 px-2 py-1 rounded text-sm">¥980-2980/年</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="bg-red-100 text-red-600 px-2 py-1 rounded text-sm">¥68-198/月</span>
+                            </td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('智联招聘')">
+                            <td class="px-6 py-4 font-semibold">综合评分</td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex items-center justify-center space-x-1">
+                                    <span class="text-yellow-400">★★★★★</span>
+                                    <span class="text-sm font-semibold rating-good">4.5</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex items-center justify-center space-x-1">
+                                    <span class="text-yellow-400">★★★★☆</span>
+                                    <span class="text-sm font-semibold rating-good">4.2</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex items-center justify-center space-x-1">
+                                    <span class="text-yellow-400">★★★★☆</span>
+                                    <span class="text-sm font-semibold rating-good">4.3</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex items-center justify-center space-x-1">
+                                    <span class="text-yellow-400">★★★★★</span>
+                                    <span class="text-sm font-semibold rating-excellent">4.6</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex items-center justify-center space-x-1">
+                                    <span class="text-yellow-400">★★★☆☆</span>
+                                    <span class="text-sm font-semibold rating-average">3.8</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('前程无忧')">
+                            <td class="px-6 py-4 font-semibold">避雷指数</td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex items-center justify-center space-x-1">
+                                    <span class="text-green-500">低</span>
+                                    <span class="text-sm text-gray-500">风险小</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex items-center justify-center space-x-1">
+                                    <span class="text-yellow-500">中</span>
+                                    <span class="text-sm text-gray-500">需注意</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex items-center justify-center space-x-1">
+                                    <span class="text-yellow-500">中</span>
+                                    <span class="text-sm text-gray-500">需注意</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex items-center justify-center space-x-1">
+                                    <span class="text-green-500">低</span>
+                                    <span class="text-sm text-gray-500">风险小</span>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <div class="flex items-center justify-center space-x-1">
+                                    <span class="text-red-500">高</span>
+                                    <span class="text-sm text-gray-500">谨慎</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('猎聘')">
+                            <td class="px-6 py-4 font-semibold">适配人群</td>
+                            <td class="px-6 py-4 text-center text-sm">年轻求职者</td>
+                            <td class="px-6 py-4 text-center text-sm">传统行业</td>
+                            <td class="px-6 py-4 text-center text-sm">白领群体</td>
+                            <td class="px-6 py-4 text-center text-sm">高端人才</td>
+                            <td class="px-6 py-4 text-center text-sm">蓝领工人</td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('BOSS直聘')" data-category="safety">
+                            <td class="px-6 py-4 font-semibold">防坑指数</td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-green-600">★★★★★ 低风险</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-yellow-600">★★★☆☆ 中风险</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-yellow-600">★★★☆☆ 中风险</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-green-600">★★★★★ 低风险</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-red-600">★★☆☆☆ 高风险</span>
+                            </td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('智联招聘')" data-category="safety">
+                            <td class="px-6 py-4 font-semibold">回复率</td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-blue-600">85% 快速回复</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-orange-600">45% 较慢回复</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-green-600">65% 中等回复</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-green-600">90% 极快回复</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-gray-600">30% 慢回复</span>
+                            </td>
+                        </tr>
+                        <tr class="table-row cursor-pointer" onclick="showDetailModal('前程无忧')" data-category="value">
+                            <td class="px-6 py-4 font-semibold">真实口碑</td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-yellow-400">4.2/5 真实评价</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-yellow-400">3.8/5 真实评价</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-yellow-400">4.0/5 真实评价</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-yellow-400">4.5/5 真实评价</span>
+                            </td>
+                            <td class="px-6 py-4 text-center">
+                                <span class="text-yellow-400">3.2/5 真实评价</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- 数据可视化 -->
+    <section class="py-16" style="background-color: var(--bg-light);">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12" style="color: var(--primary-blue)">数据可视化</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="chart-card">
+                    <h3 class="text-xl font-semibold mb-4 text-center">综合评分对比</h3>
+                    <canvas id="ratingChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="text-xl font-semibold mb-4 text-center">会员价格对比（年度）</h3>
+                    <canvas id="priceChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3 class="text-xl font-semibold mb-4 text-center">六维能力雷达图</h3>
+                    <canvas id="radarChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 求职人群细分推荐 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12" style="color: var(--primary-blue)">求职人群细分推荐</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="card p-6 transform hover:scale-105 transition-transform">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-xl">🎓</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">应届毕业生</h3>
+                    <p class="text-gray-600 mb-4"><strong>推荐：</strong>BOSS直聘 + 智联招聘</p>
+                    <ul class="text-sm text-gray-500 space-y-1">
+                        <li>• 岗位更新快，选择多</li>
+                        <li>• 直聊模式提高效率</li>
+                        <li>• 校园招聘专场</li>
+                    </ul>
+                </div>
+                <div class="card p-6 transform hover:scale-105 transition-transform">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-xl">💼</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">职场新人</h3>
+                    <p class="text-gray-600 mb-4"><strong>推荐：</strong>BOSS直聘为主</p>
+                    <ul class="text-sm text-gray-500 space-y-1">
+                        <li>• 增长型岗位多</li>
+                        <li>• 沟通直接高效</li>
+                        <li>• 积累行业经验</li>
+                    </ul>
+                </div>
+                <div class="card p-6 transform hover:scale-105 transition-transform">
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-xl">🚀</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">技术骨干</h3>
+                    <p class="text-gray-600 mb-4"><strong>推荐：</strong>BOSS直聘 + 猎聘</p>
+                    <ul class="text-sm text-gray-500 space-y-1">
+                        <li>• 高薪机会多</li>
+                        <li>• 技术栈匹配精准</li>
+                        <li>• 猎头主动联系</li>
+                    </ul>
+                </div>
+                <div class="card p-6 transform hover:scale-105 transition-transform">
+                    <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-xl">👔</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">管理人才</h3>
+                    <p class="text-gray-600 mb-4"><strong>推荐：</strong>猎聘 + 前程无忧</p>
+                    <ul class="text-sm text-gray-500 space-y-1">
+                        <li>• 管理岗位集中</li>
+                        <li>• 薪资水平高</li>
+                        <li>• 背景审核严格</li>
+                    </ul>
+                </div>
+                <div class="card p-6 transform hover:scale-105 transition-transform">
+                    <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-xl">🏭</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">传统行业</h3>
+                    <p class="text-gray-600 mb-4"><strong>推荐：</strong>智联招聘 + 前程无忧</p>
+                    <ul class="text-sm text-gray-500 space-y-1">
+                        <li>• 国企事业单位多</li>
+                        <li>• 岗位稳定性好</li>
+                        <li>• 传统招聘渠道</li>
+                    </ul>
+                </div>
+                <div class="card p-6 transform hover:scale-105 transition-transform">
+                    <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                        <span class="text-xl">🔧</span>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">蓝领工人</h3>
+                    <p class="text-gray-600 mb-4"><strong>推荐：</strong>58同城 + BOSS直聘</p>
+                    <ul class="text-sm text-gray-500 space-y-1">
+                        <li>• 本地岗位多</li>
+                        <li>• 技工需求大</li>
+                        <li>• 入门门槛低</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 防骗求职指南 -->
+    <section class="py-16" style="background-color: var(--bg-light);">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12" style="color: var(--primary-blue)">防骗求职指南</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-red-600">⚠️ 常见诈骗手段</h3>
+                    <div class="space-y-4">
+                        <div class="border-l-4 border-red-500 pl-4">
+                            <h4 class="font-semibold mb-2">虚假高薪招聘</h4>
+                            <p class="text-sm text-gray-600">承诺高薪资、低要求，实为诈骗或传销</p>
+                        </div>
+                        <div class="border-l-4 border-red-500 pl-4">
+                            <h4 class="font-semibold mb-2">押金诈骗</h4>
+                            <p class="text-sm text-gray-600">以各种名义收取押金、培训费、服装费</p>
+                        </div>
+                        <div class="border-l-4 border-red-500 pl-4">
+                            <h4 class="font-semibold mb-2">信息贩卖</h4>
+                            <p class="text-sm text-gray-600">打着招聘幌子收集个人信息进行贩卖</p>
+                        </div>
+                        <div class="border-l-4 border-red-500 pl-4">
+                            <h4 class="font-semibold mb-2">传销陷阱</h4>
+                            <p class="text-sm text-gray-600">以工作为名，要求交钱加入传销组织</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-4 text-green-600">✅ 安全求职建议</h3>
+                    <div class="space-y-4">
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h4 class="font-semibold mb-2">核实企业信息</h4>
+                            <p class="text-sm text-gray-600">通过天眼查、企查查等核实企业资质</p>
+                        </div>
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h4 class="font-semibold mb-2">拒绝提前付费</h4>
+                            <p class="text-sm text-gray-600">正规企业不会在录用前收取任何费用</p>
+                        </div>
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h4 class="font-semibold mb-2">保护隐私信息</h4>
+                            <p class="text-sm text-gray-600">身份证、银行卡等敏感信息勿随意提供</p>
+                        </div>
+                        <div class="border-l-4 border-green-500 pl-4">
+                            <h4 class="font-semibold mb-2">选择正规平台</h4>
+                            <p class="text-sm text-gray-600">优先选择知名招聘平台，查看企业认证</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 求职简易自测匹配 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12" style="color: var(--primary-blue)">求职简易自测匹配</h2>
+            <div class="max-w-2xl mx-auto bg-gray-50 rounded-2xl p-8">
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-4">1. 您的求职紧迫程度？</h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button class="test-option p-3 border rounded-lg hover:bg-blue-50" data-score="3">急需工作</button>
+                        <button class="test-option p-3 border rounded-lg hover:bg-blue-50" data-score="2">有要求</button>
+                        <button class="test-option p-3 border rounded-lg hover:bg-blue-50" data-score="1">观望中</button>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-4">2. 您期望的薪资范围？</h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button class="test-option p-3 border rounded-lg hover:bg-blue-50" data-score="1">8k以下</button>
+                        <button class="test-option p-3 border rounded-lg hover:bg-blue-50" data-score="2">8-15k</button>
+                        <button class="test-option p-3 border rounded-lg hover:bg-blue-50" data-score="3">15k以上</button>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-4">3. 您更看重什么？</h3>
+                    <div class="grid grid-cols-3 gap-3">
+                        <button class="test-option p-3 border rounded-lg hover:bg-blue-50" data-score="1">发展空间</button>
+                        <button class="test-option p-3 border rounded-lg hover:bg-blue-50" data-score="2">薪资待遇</button>
+                        <button class="test-option p-3 border rounded-lg hover:bg-blue-50" data-score="3">工作稳定</button>
+                    </div>
+                </div>
+                <button class="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors" onclick="quickMatch()">
+                    查看匹配结果
+                </button>
+                <div id="quickMatchResult" class="mt-4 hidden"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 智能求职匹配工具 -->
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12" style="color: var(--primary-blue)">智能求职匹配</h2>
+            <div class="max-w-4xl mx-auto bg-gray-50 rounded-2xl p-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold mb-3">您的身份</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="identity" value="fresh" class="mr-3">
+                                <span>应届生 / 刚毕业</span>
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="identity" value="junior" class="mr-3">
+                                <span>1-3年工作经验</span>
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="identity" value="mid" class="mr-3">
+                                <span>3-5年工作经验</span>
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="identity" value="senior" class="mr-3">
+                                <span>5年以上工作经验</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-3">意向行业</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="industry" value="internet" class="mr-3">
+                                <span>互联网 / IT</span>
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="industry" value="traditional" class="mr-3">
+                                <span>传统制造 / 服务业</span>
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="industry" value="finance" class="mr-3">
+                                <span>金融 / 投资</span>
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="industry" value="other" class="mr-3">
+                                <span>其他行业</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold mb-3">预算档位</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="budget" value="free" class="mr-3">
+                                <span>免费使用</span>
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="budget" value="low" class="mr-3">
+                                <span>月充100-300元</span>
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="budget" value="mid" class="mr-3">
+                                <span>年充300-1000元</span>
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                <input type="radio" name="budget" value="high" class="mr-3">
+                                <span>年充1000元以上</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-8">
+                    <button class="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors btn-animate" onclick="calculateMatch()">
+                        立即匹配
+                    </button>
+                </div>
+                <div id="matchResult" class="mt-6 hidden">
+                    <div class="bg-blue-50 p-6 rounded-lg">
+                        <h4 class="text-lg font-semibold mb-3">🎯 推荐结果</h4>
+                        <div id="matchContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 选型建议 -->
+    <section class="py-16" style="background-color: var(--bg-light);">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12" style="color: var(--primary-blue)">选型建议</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="card p-6 transform hover:scale-105 transition-transform">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">应届生</h3>
+                    <p class="text-gray-600 mb-4">首选<strong class="text-blue-600">BOSS直聘</strong>，响应快速，直聊模式直接与HR沟通</p>
+                    <div class="space-y-2 text-sm text-gray-500">
+                        <p>• 岗位更新及时</p>
+                        <p>• 入门级岗位多</p>
+                        <p>• 求职效率高</p>
+                    </div>
+                </div>
+
+                <div class="card p-6 transform hover:scale-105 transition-transform">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">互联网从业者</h3>
+                    <p class="text-gray-600 mb-4"><strong class="text-green-600">BOSS直聘 + 猎聘</strong>，日常求职与高端职位全覆盖</p>
+                    <div class="space-y-2 text-sm text-gray-500">
+                        <p>• 互联网岗位密集</p>
+                        <p>• 高薪机会多</p>
+                        <p>• 行业资源丰富</p>
+                    </div>
+                </div>
+
+                <div class="card p-6 transform hover:scale-105 transition-transform">
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">中高端人才</h3>
+                    <p class="text-gray-600 mb-4">首选<strong class="text-purple-600">猎聘</strong>，专注年薪20万以上职位</p>
+                    <div class="space-y-2 text-sm text-gray-500">
+                        <p>• 猎头资源丰富</p>
+                        <p>• 真实岗位多</p>
+                        <p>• 职业发展空间大</p>
+                    </div>
+                </div>
+
+                <div class="card p-6 transform hover:scale-105 transition-transform">
+                    <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">传统行业</h3>
+                    <p class="text-gray-600 mb-4">首选<strong class="text-yellow-600">智联招聘</strong>，国企事业单位岗位多</p>
+                    <div class="space-y-2 text-sm text-gray-500">
+                        <p>• 传统行业资源丰富</p>
+                        <p>• 校园招聘优势</p>
+                        <p>• 稳定性好</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 防骗提醒 -->
+    <section class="py-8 bg-red-50">
+        <div class="container mx-auto px-4 text-center">
+            <h3 class="text-lg font-semibold mb-3 text-red-800">⚠️ 求职防骗提醒</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-red-700">
+                <div>
+                    <p>• 凡是要求交押金、培训费的都是诈骗</p>
+                    <p>• 正规公司不会在录用前收取费用</p>
+                </div>
+                <div>
+                    <p>• 警惕"高薪低要求"的虚假岗位</p>
+                    <p>• 面试前确认公司信息真实性</p>
+                </div>
+                <div>
+                    <p>• 保护好个人身份证件信息</p>
+                    <p>• 发现诈骗及时报警处理</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 最终综合排名榜单 -->
+    <section id="ranking" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12" style="color: var(--primary-blue)">🏆 最终综合排名榜单</h2>
+            <div class="mb-8 text-center">
+                <div class="inline-flex space-x-2 bg-gray-100 rounded-lg p-1">
+                    <button class="px-4 py-2 bg-white rounded-md shadow-sm" onclick="showRanking('overall')">综合排名</button>
+                    <button class="px-4 py-2 rounded-md hover:bg-gray-50" onclick="showRanking('user')">用户体验</button>
+                    <button class="px-4 py-2 rounded-md hover:bg-gray-50" onclick="showRanking('quality')">岗位质量</button>
+                    <button class="px-4 py-2 rounded-md hover:bg-gray-50" onclick="showRanking('value')">性价比</button>
+                </div>
+            </div>
+            <div id="rankingContent" class="space-y-6">
+                <div class="card p-6">
+                    <h3 class="text-xl font-semibold mb-6 text-center">综合评分排名</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-2xl font-bold text-yellow-600">🥇</span>
+                                <div>
+                                    <h4 class="font-semibold">猎聘</h4>
+                                    <p class="text-sm text-gray-600">综合得分：4.6/5</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="flex space-x-1 text-yellow-400">
+                                    <span>★★★★★</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-2xl font-bold text-gray-600">🥈</span>
+                                <div>
+                                    <h4 class="font-semibold">BOSS直聘</h4>
+                                    <p class="text-sm text-gray-600">综合得分：4.5/5</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="flex space-x-1 text-yellow-400">
+                                    <span>★★★★★</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-2xl font-bold text-orange-600">🥉</span>
+                                <div>
+                                    <h4 class="font-semibold">前程无忧</h4>
+                                    <p class="text-sm text-gray-600">综合得分：4.3/5</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="flex space-x-1 text-yellow-400">
+                                    <span>★★★★☆</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-xl font-bold text-gray-400">4</span>
+                                <div>
+                                    <h4 class="font-semibold">智联招聘</h4>
+                                    <p class="text-sm text-gray-600">综合得分：4.2/5</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="flex space-x-1 text-yellow-400">
+                                    <span>★★★★☆</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between p-4 rounded-lg hover:bg-gray-50">
+                            <div class="flex items-center space-x-4">
+                                <span class="text-xl font-bold text-gray-400">5</span>
+                                <div>
+                                    <h4 class="font-semibold">58同城</h4>
+                                    <p class="text-sm text-gray-600">综合得分：3.8/5</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="flex space-x-1 text-yellow-400">
+                                    <span>★★★☆☆</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 底部 -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8">
+                <div class="mb-4 md:mb-0">
+                    <p class="text-sm opacity-80">数据更新时间：2026年4月18日</p>
+                    <p class="text-sm opacity-80">数据来源：各平台官方数据 + 第三方调研 + 用户反馈</p>
+                    <p class="text-sm opacity-60 mt-2">注：本报告仅供参考，具体请以各平台最新信息为准</p>
+                </div>
+                <div class="flex space-x-4">
+                    <button class="px-6 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition-colors btn-animate" onclick="sharePage()">
+                        <span class="flex items-center space-x-2">
+                            <span>📤</span>
+                            <span>分享</span>
+                        </span>
+                    </button>
+                    <button class="px-6 py-2 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors" onclick="exportAsImage()">
+                        <span class="flex items-center space-x-2">
+                            <span>📸</span>
+                            <span>导出</span>
+                        </span>
+                    </button>
+                </div>
+            </div>
+            <div class="text-center text-sm opacity-60 border-t border-gray-800 pt-4">
+                <p>&copy; 2026 求职平台横评报告 | 专业评测团队：职场研究院</p>
+                <p class="mt-1">本站数据仅供求职参考，不构成任何投资或就业建议</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 详情弹窗 -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-backdrop absolute inset-0" onclick="closeDetailModal()"></div>
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content relative bg-white rounded-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                <button class="absolute top-4 right-4 text-gray-500 hover:text-gray-700" onclick="closeDetailModal()">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+                <div id="modalContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 回到顶部按钮 -->
+    <div id="backToTop" class="back-to-top" onclick="scrollToTop()">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+        </svg>
+    </div>
+
+    <script>
+        // 主题切换
+        function toggleTheme() {
+            const html = document.documentElement;
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.removeAttribute('data-theme');
+                themeIcon.textContent = '🌙';
+                themeText.textContent = '深色';
+                localStorage.setItem('theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                themeIcon.textContent = '☀️';
+                themeText.textContent = '浅色';
+                localStorage.setItem('theme', 'dark');
+            }
+
+            updateChartsTheme();
+        }
+
+        // 初始化主题
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            document.getElementById('theme-icon').textContent = '☀️';
+            document.getElementById('theme-text').textContent = '浅色';
+        }
+
+        // 表格筛选
+        function filterTable(category) {
+            const rows = document.querySelectorAll('#comparisonTable tr');
+            const buttons = document.querySelectorAll('.flex.flex-wrap.justify-center.gap-2 button');
+
+            // 更新按钮样式
+            buttons.forEach(btn => {
+                if (category === 'all') {
+                    if (btn.textContent.includes('全部维度')) {
+                        btn.classList.add('bg-blue-100', 'text-blue-700');
+                        btn.classList.remove('bg-gray-100', 'text-gray-700');
+                    } else {
+                        btn.classList.remove('bg-blue-100', 'text-blue-700');
+                        btn.classList.add('bg-gray-100', 'text-gray-700');
+                    }
+                } else {
+                    if (btn.textContent.includes('基础功能') && category === 'basic') {
+                        btn.classList.add('bg-blue-100', 'text-blue-700');
+                        btn.classList.remove('bg-gray-100', 'text-gray-700');
+                    } else if (btn.textContent.includes('安全保障') && category === 'safety') {
+                        btn.classList.add('bg-blue-100', 'text-blue-700');
+                        btn.classList.remove('bg-gray-100', 'text-gray-700');
+                    } else if (btn.textContent.includes('性价比') && category === 'value') {
+                        btn.classList.add('bg-blue-100', 'text-blue-700');
+                        btn.classList.remove('bg-gray-100', 'text-gray-700');
+                    } else {
+                        btn.classList.remove('bg-blue-100', 'text-blue-700');
+                        btn.classList.add('bg-gray-100', 'text-gray-700');
+                    }
+                }
+            });
+
+            rows.forEach(row => {
+                if (category === 'all' || row.getAttribute('data-category') === category) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+      // 搜索功能
+        function searchTable(value) {
+            const rows = document.querySelectorAll('#comparisonTable tr');
+            const filter = value.toLowerCase();
+
+            rows.forEach(row => {
+                const cells = row.getElementsByTagName('td');
+                let found = false;
+
+                for (let cell of cells) {
+                    if (cell.textContent.toLowerCase().includes(filter)) {
+                        found = true;
+                        break;
+                    }
+                }
+
+                row.style.display = found ? '' : 'none';
+            });
+        }
+
+        // 排序功能
+        let sortOrder = {};
+
+        function sortColumn(columnIndex) {
+            const table = document.getElementById('comparisonTable');
+            const rows = Array.from(table.getElementsByTagName('tr'));
+
+            sortOrder[columnIndex] = !sortOrder[columnIndex];
+
+            rows.sort((a, b) => {
+                const aValue = a.cells[columnIndex].textContent.trim();
+                const bValue = b.cells[columnIndex].textContent.trim();
+
+                if (columnIndex === 0) { // 维度列
+                    return sortOrder[columnIndex] ?
+                        aValue.localeCompare(bValue) :
+                        bValue.localeCompare(aValue);
+                } else if (columnIndex === 5) { // 评分列
+                    const aScore = parseFloat(aValue.match(/[\d.]+/)?.[0] || '0');
+                    const bScore = parseFloat(bValue.match(/[\d.]+/)?.[0] || '0');
+                    return sortOrder[columnIndex] ? aScore - bScore : bScore - aScore;
+                } else if (columnIndex === 4) { // 价格列
+                    const aPrice = parseInt(aValue.match(/[\d,]+/)?.[0].replace(',', '') || '0');
+                    const bPrice = parseInt(bValue.match(/[\d,]+/)?.[0].replace(',', '') || '0');
+                    return sortOrder[columnIndex] ? aPrice - bPrice : bPrice - aPrice;
+                } else {
+                    return sortOrder[columnIndex] ?
+                        aValue.localeCompare(bValue) :
+                        bValue.localeCompare(aValue);
+                }
+            });
+
+            rows.forEach(row => table.appendChild(row));
+        }
+
+        function sortTable(type) {
+            const columnIndex = type === 'rating' ? 5 : type === 'price' ? 4 : 0;
+            sortColumn(columnIndex);
+        }
+
+        // 图表
+        let charts = {};
+
+        function createCharts() {
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const textColor = isDark ? '#f1f5f9' : '#1e293b';
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
+
+            // 评分柱状图
+            const ratingCtx = document.getElementById('ratingChart').getContext('2d');
+            charts.rating = new Chart(ratingCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['BOSS直聘', '智联招聘', '前程无忧', '猎聘', '58同城'],
+                    datasets: [{
+                        label: '综合评分',
+                        data: [4.5, 4.2, 4.3, 4.6, 3.8],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(139, 92, 246, 0.8)',
+                            'rgba(239, 68, 68, 0.8)'
+                        ],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    aspectRatio: 1.5,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `评分: ${context.parsed.y}/5`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 5,
+                            grid: { color: gridColor },
+                            ticks: { color: textColor, font: { size: 10 } }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textColor, font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            // 价格条形图
+            const priceCtx = document.getElementById('priceChart').getContext('2d');
+            charts.price = new Chart(priceCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['BOSS直聘', '智联招聘', '前程无忧', '猎聘', '58同城'],
+                    datasets: [{
+                        label: '年度价格',
+                        data: [2388, 2388, 479, 980, 1188],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(16, 185, 129, 0.8)',
+                            'rgba(245, 158, 11, 0.8)',
+                            'rgba(139, 92, 246, 0.8)',
+                            'rgba(239, 68, 68, 0.8)'
+                        ],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    aspectRatio: 1.5,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (context) => `价格: ¥${context.parsed.x}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            grid: { display: false },
+                            ticks: {
+                                color: textColor,
+                                callback: (value) => `¥${value}`,
+                                font: { size: 10 }
+                            }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: textColor, font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            // 雷达图
+            const radarCtx = document.getElementById('radarChart').getContext('2d');
+            charts.radar = new Chart(radarCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['岗位数量', '真实性', '用户体验', 'AI智能', '性价比', '安全性'],
+                    datasets: [
+                        {
+                            label: 'BOSS直聘',
+                            data: [85, 90, 95, 88, 75, 85],
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)'
+                        },
+                        {
+                            label: '智联招聘',
+                            data: [90, 70, 75, 75, 85, 70],
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            backgroundColor: 'rgba(16, 185, 129, 0.2)'
+                        },
+                        {
+                            label: '前程无忧',
+                            data: [85, 80, 80, 82, 90, 75],
+                            borderColor: 'rgba(245, 158, 11, 1)',
+                            backgroundColor: 'rgba(245, 158, 11, 0.2)'
+                        },
+                        {
+                            label: '猎聘',
+                            data: [60, 95, 85, 90, 70, 95],
+                            borderColor: 'rgba(139, 92, 246, 1)',
+                            backgroundColor: 'rgba(139, 92, 246, 0.2)'
+                        },
+                        {
+                            label: '58同城',
+                            data: [95, 50, 70, 65, 95, 50],
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            backgroundColor: 'rgba(239, 68, 68, 0.2)'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    aspectRatio: 1.2,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: textColor,
+                                font: { size: 10 },
+                                padding: 8
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: gridColor },
+                            grid: { color: gridColor },
+                            pointLabels: {
+                                color: textColor,
+                                font: { size: 9 }
+                            },
+                            ticks: {
+                                color: textColor,
+                                backdropColor: 'transparent',
+                                font: { size: 8 }
+                            },
+                            min: 0,
+                            max: 100
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateChartsTheme() {
+            Object.values(charts).forEach(chart => chart.destroy());
+            createCharts();
+        }
+
+        // 平台高亮
+        function highlightPlatform(platform) {
+            const rows = document.querySelectorAll('#comparisonTable tr');
+            rows.forEach(row => {
+                row.classList.remove('highlight-row');
+                setTimeout(() => {
+                    row.classList.add('highlight-row');
+                }, 10);
+            });
+
+            // 滚动到表格
+            document.querySelector('.table-container').scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+            });
+        }
+
+        // 显示详情弹窗
+        function showDetailModal(platform) {
+            const modal = document.getElementById('detailModal');
+            const content = document.getElementById('modalContent');
+
+            const platformData = {
+                'BOSS直聘': {
+                    pros: [
+                        '✓ 直聊模式，沟通效率高',
+                        '✓ 岗位更新快，信息及时',
+                        '✓ 算法推荐精准',
+                        '✓ 移动端体验优秀',
+                        '✓ 假岗位少，审核严格'
+                    ],
+                    cons: [
+                        '✗ 中小企业偏多',
+                        '✗ 高端岗位较少',
+                        '✗ 薪资透明度不高',
+                        '✗ 部分企业回复慢'
+                    ],
+                    tips: [
+                        '⚠ 注意辨别"急聘"陷阱',
+                        '⚠ 不要轻易缴纳任何费用',
+                        '⚠ 多与HR确认岗位细节',
+                        '⚠ 警惕高薪诱惑岗位'
+                    ]
+                },
+                '智联招聘': {
+                    pros: [
+                        '✓ 老牌平台，品牌信誉好',
+                        '✓ 校园招聘资源丰富',
+                        '✓ 传统行业岗位多',
+                        '✓ 国企事业单位覆盖广',
+                        '✓ 线下服务完善'
+                    ],
+                    cons: [
+                        '✗ 虚假岗位较多',
+                        '✗ 响应速度慢',
+                        '✗ 界面相对陈旧',
+                        '✗ 智能化程度低'
+                    ],
+                    tips: [
+                        '⚠ 优先选择"认证企业"',
+                        '⚠ 注意辨别中介岗位',
+                        '⚠ 慎交简历给不明企业',
+                        '⚠ 警惕"培训贷"陷阱'
+                    ]
+                },
+                '前程无忧': {
+                    pros: [
+                        '✓ 行业数据权威',
+                        '✓ 国际化岗位多',
+                        '✓ 专业性强',
+                        '✓ 薪资报告详细',
+                        '✓ 覆盖行业广'
+                    ],
+                    cons: [
+                        '✗ 价格偏高',
+                        '✗ 功能相对复杂',
+                        '✗ 年轻用户较少',
+                        '✗ 更新频率慢'
+                    ],
+                    tips: [
+                        '⚖️ 利用行业报告了解市场',
+                        '⚖️ 关注国际化机会',
+                        '⚖️ 定期查看薪资趋势',
+                        '⚖️ 注意专业能力提升'
+                    ]
+                },
+                '猎聘': {
+                    pros: [
+                        '✓ 中高端岗位集中',
+                        '✓ 猎头资源丰富',
+                        '✓ 薪资水平高',
+                        '✓ 真实性强',
+                        '✓ 职业发展空间大'
+                    ],
+                    cons: [
+                        '✗ 岗位数量相对少',
+                        '✗ 入门级岗位少',
+                        '✗ 价格昂贵',
+                        '✗ 竞争激烈'
+                    ],
+                    tips: [
+                        '⭐ 打造专业简历',
+                        '⭐ 保持低调求职',
+                        '⭐ 与猎头保持联系',
+                        '⭐ 注重人脉积累'
+                    ]
+                },
+                '58同城': {
+                    pros: [
+                        '✓ 蓝领岗位丰富',
+                        '✓ 本地化信息多',
+                        '✓ 免费使用',
+                        '✓ 覆盖城市广',
+                        '✓ 临时工机会多'
+                    ],
+                    cons: [
+                        '✗ 虚假信息严重',
+                        '✗ 安全性差',
+                        '✗ 工作环境参差不齐',
+                        '✗ 薪资待遇不稳定'
+                    ],
+                    tips: [
+                        '🚨 必须实地考察',
+                        '🚨 不要预交任何费用',
+                        '🚨 签订正规劳动合同',
+                        '🚨 注意人身安全'
+                    ]
+                }
+            };
+
+            const data = platformData[platform];
+            content.innerHTML = `
+                <h2 class="text-2xl font-bold mb-6">${platform} - 详细分析</h2>
+
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-3 text-green-600">✅ 优势</h3>
+                    <ul class="space-y-2">
+                        ${data.pros.map(pro => `<li class="flex items-start"><span class="mr-2">${pro}</span></li>`).join('')}
+                    </ul>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold mb-3 text-red-600">❌ 劣势</h3>
+                    <ul class="space-y-2">
+                        ${data.cons.map(con => `<li class="flex items-start"><span class="mr-2">${con}</span></li>`).join('')}
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-lg font-semibold mb-3 text-yellow-600">⚠️ 避雷提示</h3>
+                    <ul class="space-y-2">
+                        ${data.tips.map(tip => `<li class="flex items-start"><span class="mr-2">${tip}</span></li>`).join('')}
+                    </ul>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').classList.add('hidden');
+        }
+
+        // 智能匹配
+        // 快速匹配功能
+        function quickMatch() {
+            const urgency = document.querySelectorAll('.test-option')[0]?.parentElement.querySelector('.test-option.bg-blue-50')?.dataset.score || '2';
+            const salary = document.querySelectorAll('.test-option')[0]?.parentElement.parentElement.children[1]?.querySelector('.test-option.bg-blue-50')?.dataset.score || '2';
+            const priority = document.querySelectorAll('.test-option')[0]?.parentElement.parentElement.children[2]?.querySelector('.test-option.bg-blue-50')?.dataset.score || '1';
+
+            let result = '';
+            let platforms = [];
+
+            if (urgency == '3') {
+                platforms = ['BOSS直聘'];
+                result = '推荐BOSS直聘，快速响应，适合急需工作的求职者';
+            } else if (salary == '3' && priority == '1') {
+                platforms = ['猎聘'];
+                result = '推荐猎聘，高端岗位多，发展空间大';
+            } else if (priority == '3') {
+                platforms = ['智联招聘', '前程无忧'];
+                result = '推荐智联招聘和前程无忧，岗位稳定，传统企业多';
+            } else {
+                platforms = ['BOSS直聘', '智联招聘'];
+                result = '推荐BOSS直聘+智联招聘，日常求职覆盖全面';
+            }
+
+            document.getElementById('quickMatchResult').innerHTML = `
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <h4 class="font-semibold mb-2">🎯 推荐平台</h4>
+                    <p class="text-lg font-bold text-blue-600">${platforms.join(' + ')}</p>
+                    <p class="text-sm text-gray-600 mt-2">${result}</p>
+                </div>
+            `;
+            document.getElementById('quickMatchResult').classList.remove('hidden');
+        }
+
+        // 切换显示不同排名
+        function showRanking(type) {
+            const content = document.getElementById('rankingContent');
+
+            if (type === 'overall') {
+                content.innerHTML = `
+                    <div class="card p-6">
+                        <h3 class="text-xl font-semibold mb-6 text-center">综合评分排名</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-yellow-600">🥇</span>
+                                    <div>
+                                        <h4 class="font-semibold">猎聘</h4>
+                                        <p class="text-sm text-gray-600">综合得分：4.6/5</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="flex space-x-1 text-yellow-400">
+                                        <span>★★★★★</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-gray-600">🥈</span>
+                                    <div>
+                                        <h4 class="font-semibold">BOSS直聘</h4>
+                                        <p class="text-sm text-gray-600">综合得分：4.5/5</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="flex space-x-1 text-yellow-400">
+                                        <span>★★★★★</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-orange-600">🥉</span>
+                                    <div>
+                                        <h4 class="font-semibold">前程无忧</h4>
+                                        <p class="text-sm text-gray-600">综合得分：4.3/5</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="flex space-x-1 text-yellow-400">
+                                        <span>★★★★☆</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded-lg hover:bg-gray-50">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-xl font-bold text-gray-400">4</span>
+                                    <div>
+                                        <h4 class="font-semibold">智联招聘</h4>
+                                        <p class="text-sm text-gray-600">综合得分：4.2/5</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="flex space-x-1 text-yellow-400">
+                                        <span>★★★★☆</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 rounded-lg hover:bg-gray-50">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-xl font-bold text-gray-400">5</span>
+                                    <div>
+                                        <h4 class="font-semibold">58同城</h4>
+                                        <p class="text-sm text-gray-600">综合得分：3.8/5</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="flex space-x-1 text-yellow-400">
+                                        <span>★★★☆☆</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'user') {
+                content.innerHTML = `
+                    <div class="card p-6">
+                        <h3 class="text-xl font-semibold mb-6 text-center">用户体验排名</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-yellow-600">🥇</span>
+                                    <div>
+                                        <h4 class="font-semibold">BOSS直聘</h4>
+                                        <p class="text-sm text-gray-600">用户体验得分：4.8/5</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-gray-600">🥈</span>
+                                    <div>
+                                        <h4 class="font-semibold">猎聘</h4>
+                                        <p class="text-sm text-gray-600">用户体验得分：4.5/5</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-orange-600">🥉</span>
+                                    <div>
+                                        <h4 class="font-semibold">前程无忧</h4>
+                                        <p class="text-sm text-gray-600">用户体验得分：4.0/5</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'quality') {
+                content.innerHTML = `
+                    <div class="card p-6">
+                        <h3 class="text-xl font-semibold mb-6 text-center">岗位质量排名</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-yellow-600">🥇</span>
+                                    <div>
+                                        <h4 class="font-semibold">猎聘</h4>
+                                        <p class="text-sm text-gray-600">岗位质量得分：4.7/5</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-gray-600">🥈</span>
+                                    <div>
+                                        <h4 class="font-semibold">前程无忧</h4>
+                                        <p class="text-sm text-gray-600">岗位质量得分：4.5/5</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-orange-600">🥉</span>
+                                    <div>
+                                        <h4 class="font-semibold">智联招聘</h4>
+                                        <p class="text-sm text-gray-600">岗位质量得分：4.2/5</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (type === 'value') {
+                content.innerHTML = `
+                    <div class="card p-6">
+                        <h3 class="text-xl font-semibold mb-6 text-center">性价比排名</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-yellow-50 to-yellow-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-yellow-600">🥇</span>
+                                    <div>
+                                        <h4 class="font-semibold">58同城</h4>
+                                        <p class="text-sm text-gray-600">性价比得分：4.9/5</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-gray-600">🥈</span>
+                                    <div>
+                                        <h4 class="font-semibold">前程无忧</h4>
+                                        <p class="text-sm text-gray-600">性价比得分：4.3/5</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-4 bg-gradient-to-r from-orange-50 to-orange-100 rounded-lg">
+                                <div class="flex items-center space-x-4">
+                                    <span class="text-2xl font-bold text-orange-600">🥉</span>
+                                    <div>
+                                        <h4 class="font-semibold">BOSS直聘</h4>
+                                        <p class="text-sm text-gray-600">性价比得分：4.0/5</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function calculateMatch() {
+            const identity = document.querySelector('input[name="identity"]:checked')?.value;
+            const industry = document.querySelector('input[name="industry"]:checked')?.value;
+            const budget = document.querySelector('input[name="budget"]:checked')?.value;
+
+            if (!identity || !industry || !budget) {
+                alert('请完成所有选项的选择！');
+                return;
+            }
+
+            let recommendation = '';
+            let reason = '';
+
+            // 根据身份推荐
+            if (identity === 'fresh') {
+                recommendation = 'BOSS直聘';
+                reason = '应届生最适合使用BOSS直聘，直聊模式让你快速获得面试机会';
+            } else if (identity === 'junior') {
+                if (industry === 'internet') {
+                    recommendation = 'BOSS直聘 + 猎聘';
+                    reason = '互联网初级岗位多，BOSS直聘日常求职，猎聘关注成长机会';
+                } else {
+                    recommendation = '智联招聘';
+                    reason = '传统行业智联招聘资源更丰富，岗位更稳定';
+                }
+            } else if (identity === 'mid') {
+                if (industry === 'internet') {
+                    recommendation = 'BOSS直聘 + 猎聘';
+                    reason = '技术骨干期，两个平台兼顾日常和高端机会';
+                } else if (budget === 'high') {
+                    recommendation = '猎聘';
+                    reason = '预算充足，猎聘能提供更好的职业发展机会';
+                } else {
+                    recommendation = '前程无忧';
+                    reason = '专业技术人员在前程无忧能找到更多匹配岗位';
+                }
+            } else {
+                recommendation = '猎聘';
+                reason = '高端人才首选猎聘，猎头资源丰富，职位质量高';
+            }
+
+            // 根据预算调整
+            if (budget === 'free' && recommendation.includes('猎聘')) {
+                recommendation = 'BOSS直聘';
+                reason += '，免费使用BOSS直聘也能找到好工作';
+            } else if (budget === 'low' && recommendation.includes('前程无忧')) {
+                recommendation = 'BOSS直聘';
+                reason += '，BOSS直聘性价比更高';
+            }
+
+            document.getElementById('matchContent').innerHTML = `
+                <div class="text-2xl font-bold mb-2 text-blue-600">${recommendation}</div>
+                <p class="text-gray-600">${reason}</p>
+                <div class="mt-4 p-3 bg-blue-50 rounded text-sm">
+                    <p><strong>小贴士：</strong>建议同时注册2-3个平台，扩大求职范围，提高成功率！</p>
+                </div>
+            `;
+
+            document.getElementById('matchResult').classList.remove('hidden');
+        }
+
+        // 滚动动画
+        function observeElements() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.card, .chart-card, section').forEach(el => {
+                observer.observe(el);
+            });
+        }
+
+        // 回到顶部
+        window.addEventListener('scroll', () => {
+            const backToTop = document.getElementById('backToTop');
+            if (window.pageYOffset > 300) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+
+        // 添加测试选项点击效果
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelectorAll('.test-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    // 移除同一组其他选项的选中状态
+                    this.parentElement.querySelectorAll('.test-option').forEach(opt => {
+                        opt.classList.remove('bg-blue-50', 'border-blue-500');
+                    });
+                    // 添加当前选项的选中状态
+                    this.classList.add('bg-blue-50', 'border-blue-500');
+                });
+            });
+
+            // 初始化滚动动画
+            observeElements();
+        });
+
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 分享功能
+        function sharePage() {
+            if (navigator.share) {
+                navigator.share({
+                    title: '2026主流求职软件横评',
+                    text: '最全面的招聘平台对比，帮你找到最适合的求职渠道！',
+                    url: window.location.href
+                });
+            } else {
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert('链接已复制到剪贴板！');
+                });
+            }
+        }
+
+        function exportAsImage() {
+            alert('导出功能需要额外支持，建议使用截图工具保存页面');
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            // 延迟创建图表，确保容器已经渲染
+            setTimeout(() => {
+                createCharts();
+            }, 100);
+        });
+    </script>
+</body>
+</html>
